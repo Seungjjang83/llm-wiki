@@ -392,7 +392,7 @@ def build_stubs(stub_refs):
                 f"> 대법원 {x['date']} {'선고' if x['kind']=='판결' else '자'} {no}{enb} {x['kind']}{g}"]
         if new:
             body += [f"> **변경됨**: [[{new}]]이(가) 이 판례를 '그 견해와 배치되는 범위에서' 변경했다. 현재 법리의 근거로 인용하지 않는다."]
-        body += ["> 위키 범위(2024·2025년 공보 민사) 밖의 참조판례 스텁. 메타데이터는 이 판례를 인용한 판결의 참조판례 원문에서 확인한 것뿐이다.",
+        body += ["> 위키 범위(수집한 공보 호의 민사 판례) 밖의 참조판례 스텁. 메타데이터는 이 판례를 인용한 판결의 참조판례 원문에서 확인한 것뿐이다.",
                  "", "## 판시사항", "<!-- 미수집. API로 원문을 가져와 채운다. 기억에 의존해 채우지 않는다. -->", "미수집",
                  "", "---", "", "## 이 판례를 참조한 판례", "", "| 선고일자 | 사건번호 | 맥락 |", "|---|---|---|", *rows, ""]
         p.write_text("\n".join(body), encoding="utf-8")
@@ -546,11 +546,11 @@ def build_index():
         done = sum((WIKI / "판례" / f"{no}.md").exists() for no, _ in v["items"])
         iss_rows.append(f"| [[{issue_page(iss)}]] | {iss} | {n} | {done} |")
     out = ["---", "type: index", f"최종갱신: {TODAY}", "---", "", "# 대법원 판례 LLM Wiki — 목차", "",
-           "> 범위: 2024·2025년 판례공보(공2024상·공2024하·공2025상·공2025하) 수록 민사 판례", "> 규약: [[CLAUDE]]", "",
+           f"> 범위: {min(v['date'][:4] for v in ISSUES.values())}~{max(v['date'][:4] for v in ISSUES.values())}년 판례공보 수록 민사 판례(수집한 호: {len(ISSUES)}개)", "> 규약: [[CLAUDE]]", "",
            "## 통계", "", "| 항목 | 수 |", "|---|---|",
            f"| 판례(본 수집) | {full} |", f"| 판례(스텁) | {len(pages) - full} |",
            f"| 법리 | {sum(len(v) for v in by.values())} |", f"| 조문 | {arts} |",
-           f"| 변경된 판례 | {changed} |", f"| 수집 완료 공보 호 | {len(ISSUES)} / 48 |", "", "## 법리 목록"]
+           f"| 변경된 판례 | {changed} |", f"| 수집 완료 공보 호 | {len(ISSUES)} |", "", "## 법리 목록"]
     for f in fields:
         out += ["", f"### {f}"] + by[f]
     out += ["", "## 판례 변경 목록", "<!-- 질의 응답 시 우선 확인 -->", "",

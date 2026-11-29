@@ -61,7 +61,8 @@ def search_ids(oc: str, case_no: str) -> list[dict]:
     for p in root.iter("prec"):
         f = {c.tag: (c.text or "").strip() for c in p}
         no = re.sub(r"\s", "", f.get("사건번호", ""))
-        if case_no in no.split(",") or no.startswith(case_no):
+        # 국세법령정보시스템 사본(법원명 공란, 사건번호 '대법원-2021-다-...')은 본문이 없다. 대법원·사건번호 완전일치만 고른다.
+        if f.get("법원명", "") == "대법원" and case_no in no.split(","):
             hits.append(f)
     return hits
 
