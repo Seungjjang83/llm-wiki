@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>민사 판례공보 위키</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal archive, quiet and exact, like a court library reading room.
+   IDEA: bound volumes of the Supreme Court gazette on a shelf; every page reads like a printed gazette leaf.
+   PICTURE: a shelf of four cloth-bound volumes (공2024상·하, 공2025상·하), each spine a door into its issues.
+   COLOUR and TYPE: white paper, near-black ink, oxblood bookcloth as the one accent, charcoal second cloth; Noto Serif KR titles, Noto Sans KR text.
+   LAYOUT: top bar with search; home = title, shelf band, then issue grid, doctrines by field, changed precedents; page view = one reading column with a side rail of links. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--paper:light-dark(#f6f5f2,#1a1c20);--ink:light-dark(#17181c,#e9e8e4);--mute:light-dark(#5c5f66,#a3a6ad);--rule:light-dark(#dcdad4,#33363d);--ox:light-dark(#7a1f2c,#d9737f);--cloth:#6e1d29;--cloth2:#2c3038;--chip:light-dark(#f1e7e8,#2e1c20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ox);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-family:"Noto Serif KR",serif;line-height:1.25;text-wrap:balance;margin:0;word-break:keep-all}
+.hero p,.row .sm,.doc p{word-break:keep-all}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.bar{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(4vw,14px)}
+.brand{font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;color:var(--ink);white-space:nowrap}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{padding:8px 12px;border-radius:6px;color:var(--ink);min-height:40px;display:inline-flex;align-items:center}
+.nav a.on{background:var(--chip);color:var(--ox);font-weight:700}
+.sbox{flex:1 1 240px;display:flex}
+.sbox input{width:100%;min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+main{max-width:1240px;margin:auto;padding:28px max(4vw,14px) 80px}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero p{color:var(--mute);max-width:60ch;margin:12px 0 0}
+.shelf{margin:28px 0 8px;background:var(--paper);border-radius:10px;padding:26px clamp(14px,3vw,36px) 0;position:relative}
+.vols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,22px);align-items:end}
+.vol{display:block;color:#fff;border-radius:4px 4px 0 0;padding:18px 10px 16px;text-align:center;position:relative;box-shadow:inset 6px 0 0 rgba(255,255,255,.08),inset -8px 0 0 rgba(0,0,0,.25);transition:transform .25s}
+.vol:hover{text-decoration:none;transform:translateY(-8px)}
+.vol .band1,.vol .band2{height:3px;background:rgba(255,255,255,.55);margin:0 6px}
+.vol .yr{font-family:"Noto Serif KR",serif;font-size:clamp(20px,3vw,30px);font-weight:700;margin:16px 0 2px}
+.vol .hf{font-family:"Noto Serif KR",serif;font-size:clamp(16px,2vw,20px)}
+.vol .nos{font-size:13px;opacity:.85;margin:18px 0 6px}
+.vol .ct{font-size:13px;opacity:.85;margin-bottom:16px}
+.board{height:16px;background:light-dark(#c9c5bb,#3a3d44);border-radius:0 0 4px 4px;margin:0 calc(-1*clamp(14px,3vw,36px))}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;color:var(--mute)}
+.stats b{color:var(--ink);font-size:20px;font-family:"Noto Serif KR",serif;margin-right:4px}
+section{margin-top:44px}
+section>h2{font-size:24px;padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+.issues{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.iss{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;color:var(--ink);display:block}
+.iss:hover{border-color:var(--ox);text-decoration:none}
+.iss b{font-family:"Noto Serif KR",serif}.iss span{display:block;font-size:13px;color:var(--mute)}
+.vh{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--ox)}
+.fields{columns:2 340px;column-gap:40px}
+.field{break-inside:avoid;margin-bottom:22px}
+.field h3{font-size:18px;margin-bottom:6px}
+.field ul{margin:0;padding-left:18px}.field li{margin:3px 0}
+.list{border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 16px;padding:12px 4px;border-bottom:1px solid var(--rule);color:var(--ink)}
+.row:hover{background:var(--paper);text-decoration:none}
+.row .no{font-weight:700;color:var(--ox);white-space:nowrap}
+.row .sm{grid-column:2/4;color:var(--mute);font-size:14px}
+.row .rt{font-size:13px;color:var(--mute);white-space:nowrap;text-align:right}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px;align-items:center}
+.filters input[type=text],.filters select{min-height:44px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.filters input[type=text]{flex:1 1 220px}
+.filters label{display:flex;gap:6px;align-items:center;font-size:14px}
+.more{margin:16px 0;min-height:44px;padding:8px 18px;border:1px solid var(--ox);color:var(--ox);background:none;border-radius:8px;cursor:pointer}
+.cnt{color:var(--mute);font-size:14px}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:40px}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.chip{background:var(--chip);color:var(--ox);border-radius:999px;padding:3px 12px;font-size:13px;white-space:nowrap}
+.chip.warn{background:var(--ox);color:var(--bg)}
+.doc{max-width:74ch}
+.doc h1{font-size:clamp(26px,3.6vw,36px);margin:4px 0 6px}
+.doc h2{font-size:21px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.doc h3{font-size:18px;margin:24px 0 8px}
+.doc blockquote{margin:14px 0;padding:10px 16px;background:var(--paper);border-left:3px solid var(--ox);color:var(--mute)}
+.doc blockquote p{margin:4px 0}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+.doc th{white-space:nowrap}
+.doc hr{border:0;border-top:1px solid var(--rule);margin:26px 0}
+.doc code{background:var(--paper);padding:1px 5px;border-radius:4px;font-size:14px}
+.doc p{white-space:pre-line}
+a.miss{color:var(--mute);border-bottom:1px dotted var(--mute)}
+aside.rail{border-left:1px solid var(--rule);padding-left:22px;font-size:14px}
+aside h3{font-size:15px;margin:0 0 8px}
+aside ul{list-style:none;padding:0;margin:0 0 24px}aside li{margin:5px 0}
+.hit{background:light-dark(#f7e3a8,#5a4a15);color:inherit}
+.snip{font-size:14px;color:var(--mute)}
+.load{color:var(--mute);padding:40px 0}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--rule);margin-top:60px;padding-top:16px}
+details.law{border-bottom:1px solid var(--rule);padding:8px 0}
+details.law summary{cursor:pointer;font-weight:500;min-height:32px}
+details.law ul{columns:3 160px;margin:8px 0;padding-left:18px;font-size:14px}
+@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr)}aside.rail{border-left:0;border-top:1px solid var(--rule);padding:18px 0 0}}
+@media(max-width:600px){.vols{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr) auto}.row .ttl{grid-column:1/3}.row .sm{grid-column:1/3}.bar{gap:8px}.nav a{padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.vol{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="#home">민사 판례공보 위키</a>
+  <nav class="nav" id="nav">
+    <a href="#issues" data-v="issues">공보</a><a href="#doctrines" data-v="doctrines">법리</a><a href="#cases" data-v="cases">판례</a><a href="#statutes" data-v="statutes">조문</a>
+  </nav>
+  <form class="sbox" id="sf"><input id="q" type="search" placeholder="사건번호, 사건명, 법리, 조문 검색" aria-label="검색"></form>
+</div></header>
+<main id="app"><p class="load">불러오는 중…</p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FILE={판례:'cases',법리:'doctrines',조문:'statutes',공보:'issues'};
+const FIELDS=['민법총칙','물권','채권총론','채권각론','불법행위','친족상속','민사소송','민사집행','상사','특별법'];
+const VOLS=[['공2024상','2024','상','제673~684호'],['공2024하','2024','하','제685~696호'],['공2025상','2025','상','제697~708호'],['공2025하','2025','하','제709~720호']];
+let P=[],N={},chunks={},state={cases:{q:'',vol:'',res:'',stub:false,lim:200},doc:{q:''},st:{q:''}};
+const load=t=>chunks[t]||(chunks[t]=fetch(t+'.json').then(r=>r.json()));
+const link=i=>'#p-'+i;
+const resolve=t=>{t=t.trim();let i=N[t];if(i===undefined)i=N[t.split('/').pop()];return i};
+const wl=(md)=>md.replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/g,(m,t,l)=>{const i=resolve(t);const lab=esc(l||t.split('/').pop());return i===undefined?`<a class="miss" title="위키에 없는 문서">${lab}</a>`:`<a href="${link(i)}">${lab}</a>`});
+const md=s=>{s=wl(s).replace(/\| \[x\] \|/g,'| ✓ |').replace(/\| \[ \] \|/g,'| 미수집 |');return window.marked?marked.parse(s,{gfm:true,breaks:false}):'<pre style="white-space:pre-wrap">'+s+'</pre>'};
+const setNav=v=>{for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.v===v)};
+const caseRow=p=>`<a class="row" href="${link(p.i)}"><span class="no">${esc(p.n)}</span><span class="ttl">${esc(p.title||'(사건명 미수집)')}</span><span class="rt">${esc(p.date)}${p.res?' · '+esc(p.res):''}</span>${p.sum?`<span class="sm">${esc(p.sum)}</span>`:''}</a>`;
+const docRow=p=>`<a class="row" href="${link(p.i)}" style="grid-template-columns:minmax(0,1fr) auto"><span class="ttl" style="font-weight:700">${esc(p.title)}</span><span class="rt">판례 ${esc(p.cnt||0)}건</span>${p.sum?`<span class="sm" style="grid-column:1/3">${esc(p.sum)}</span>`:''}</a>`;
+
+function home(){
+  setNav('');
+  const full=P.filter(p=>p.k==='c'),iss=P.filter(p=>p.t==='공보'),docs=P.filter(p=>p.t==='법리');
+  const changed=P.filter(p=>p.t==='판례'&&p.st==='변경됨');
+  const vc=v=>full.filter(p=>p.vol===v).length;
+  const byVol=v=>iss.filter(p=>p.vol===v).sort((a,b)=>a.no-b.no).map(p=>`<a class="iss" href="${link(p.i)}"><b>제${esc(p.no)}호</b><span>${esc(p.date)} · 민사 ${esc(p.done)}/${esc(p.cnt)}건</span></a>`).join('');
+  app.innerHTML=`<div class="hero"><h1>대법원 판례공보 민사 판결 위키</h1>
+  <p>2024·2025년 판례공보(제673~720호)에 실린 민사 판결을 사건별 판례, 쟁점별 법리, 조문으로 엮었습니다. 판시사항·판결요지·참조조문은 국가법령정보 Open API 원문 그대로이고, 요약·개요·법리 정리는 LLM이 작성했습니다.</p>
+  <div class="stats"><span><b>${full.length}</b>판례</span><span><b>${docs.length}</b>법리</span><span><b>${P.filter(p=>p.t==='조문').length}</b>조문</span><span><b>${iss.length}</b>공보 호</span><span><b>${changed.length}</b>변경된 판례</span></div></div>
+  <div class="shelf" role="img" aria-label="판례공보 4권"><div class="vols">${VOLS.map(([v,y,h,r],k)=>`<a class="vol" href="#v-${k}" style="background:${k%2?'var(--cloth2)':'var(--cloth)'};min-height:${190+k%2*14}px"><div class="band1"></div><div class="yr">${y}</div><div class="hf">${h}권</div><div class="nos">${r}</div><div class="ct">민사 ${vc(v)}건</div><div class="band2"></div></a>`).join('')}</div><div class="board"></div></div>
+  <section id="issues-sec"><h2>공보 호별 목록</h2>${VOLS.map(([v],k)=>`<div class="vh" id="v-${k}">${v}</div><div class="issues">${byVol(v)}</div>`).join('')}</section>
+  <section><h2>분야별 법리</h2><div class="fields">${FIELDS.map(f=>{const ds=docs.filter(d=>d.f===f).sort((a,b)=>b.cnt-a.cnt);return ds.length?`<div class="field"><h3>${f} <span class="cnt">${ds.length}</span></h3><ul>${ds.slice(0,8).map(d=>`<li><a href="${link(d.i)}">${esc(d.title)}</a></li>`).join('')}${ds.length>8?`<li><a href="#doctrines" data-f="${f}">… ${ds.length-8}개 더 보기</a></li>`:''}</ul></div>`:''}).join('')}</div></section>
+  <section><h2>변경된 판례</h2><p class="cnt">위키 수록 판결(전원합의체)이 변경한 종전 판례입니다.</p><div class="list">${changed.map(caseRow).join('')}</div></section>
+  <p class="foot">데이터: 국가법령정보 공동활용 Open API(판례 본문), 대법원 판례속보 '판례공보 요약본'(수록 목록·면수). 2025년 공보 중 API가 본문을 제공하지 않은 20건은 목록에만 있습니다. 법률 자문이 아니며 판결 원문을 확인하십시오.</p>`;
+  for(const a of app.querySelectorAll('a[data-f]'))a.onclick=()=>{state.doc.f=a.dataset.f};
+  const h=location.hash.slice(1);if(h.startsWith('v-'))document.getElementById(h)?.scrollIntoView();
+}
+
+function cases(){
+  setNav('cases');const s=state.cases;
+  app.innerHTML=`<h1 style="font-size:34px">판례</h1><div class="filters"><input type="text" id="cf" placeholder="사건번호·사건명·요약으로 거르기" value="${esc(s.q)}">
+  <select id="cv"><option value="">전체 권</option>${VOLS.map(v=>`<option${s.vol===v[0]?' selected':''}>${v[0]}</option>`).join('')}</select>
+  <select id="cr"><option value="">전체 결론</option>${[...new Set(P.filter(p=>p.k==='c').map(p=>p.res).filter(Boolean))].sort().map(r=>`<option${s.res===r?' selected':''}>${esc(r)}</option>`).join('')}</select>
+  <label><input type="checkbox" id="cs"${s.stub?' checked':''}> 참조판례 스텁 포함</label></div><div class="cnt" id="cc"></div><div class="list" id="cl"></div><div id="cm"></div>`;
+  const draw=()=>{const q=s.q.toLowerCase();const rs=P.filter(p=>p.t==='판례'&&(s.stub||p.k==='c')&&(!s.vol||p.vol===s.vol)&&(!s.res||p.res===s.res)&&(!q||(p.n+' '+p.title+' '+(p.sum||'')).toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    document.getElementById('cc').textContent=rs.length+'건';document.getElementById('cl').innerHTML=rs.slice(0,s.lim).map(caseRow).join('');
+    document.getElementById('cm').innerHTML=rs.length>s.lim?'<button class="more" id="mb">더 보기</button>':'';const mb=document.getElementById('mb');if(mb)mb.onclick=()=>{s.lim+=300;draw()}};
+  const on=(id,ev,f)=>document.getElementById(id).addEventListener(ev,e=>{f(e);s.lim=200;draw()});
+  on('cf','input',e=>s.q=e.target.value);on('cv','change',e=>s.vol=e.target.value);on('cr','change',e=>s.res=e.target.value);on('cs','change',e=>s.stub=e.target.checked);draw();
+}
+
+function doctrines(){
+  setNav('doctrines');const s=state.doc;
+  app.innerHTML=`<h1 style="font-size:34px">법리</h1><div class="filters"><input type="text" id="df" placeholder="법리명·질문·별칭으로 거르기" value="${esc(s.q)}"><select id="dv"><option value="">전체 분야</option>${FIELDS.map(f=>`<option${s.f===f?' selected':''}>${f}</option>`).join('')}</select></div><div id="dl"></div>`;
+  const draw=()=>{const q=s.q.toLowerCase();document.getElementById('dl').innerHTML=FIELDS.filter(f=>!s.f||f===s.f).map(f=>{const ds=P.filter(p=>p.t==='법리'&&p.f===f&&(!q||(p.title+' '+(p.sum||'')+' '+(p.al||[]).join(' ')).toLowerCase().includes(q))).sort((a,b)=>a.title.localeCompare(b.title,'ko'));return ds.length?`<section style="margin-top:28px"><h2>${f} <span class="cnt">${ds.length}</span></h2><div class="list">${ds.map(docRow).join('')}</div></section>`:''}).join('')||'<p class="cnt">맞는 법리가 없습니다.</p>'};
+  document.getElementById('df').oninput=e=>{s.q=e.target.value;draw()};document.getElementById('dv').onchange=e=>{s.f=e.target.value;draw()};draw();
+}
+
+function statutes(){
+  setNav('statutes');const s=state.st;
+  app.innerHTML=`<h1 style="font-size:34px">조문</h1><p class="cnt">판례가 참조한 조문입니다. 법령별로 접어 두었습니다. 조문 원문은 아직 수집하지 않았고 해석 판례와 관련 법리를 모아 둡니다.</p><div class="filters"><input type="text" id="sf2" placeholder="법령명이나 조문(예: 민법 제750조)" value="${esc(s.q)}"></div><div id="sl"></div>`;
+  const draw=()=>{const q=s.q.replace(/\s/g,'');const g={};for(const p of P)if(p.t==='조문'&&(!q||p.title.replace(/\s/g,'').includes(q)))(g[p.f]=g[p.f]||[]).push(p);
+    const ks=Object.keys(g).sort((a,b)=>g[b].reduce((x,p)=>x+ +p.cnt,0)-g[a].reduce((x,p)=>x+ +p.cnt,0));
+    document.getElementById('sl').innerHTML=ks.map(k=>`<details class="law"${q||ks.length<4?' open':''}><summary>${esc(k)} <span class="cnt">${g[k].length}개 조문</span></summary><ul>${g[k].sort((a,b)=>(parseInt(a.n.slice(1))||0)-(parseInt(b.n.slice(1))||0)).map(p=>`<li><a href="${link(p.i)}">${esc(p.n)}</a> <span class="cnt">${esc(p.cnt)}</span></li>`).join('')}</ul></details>`).join('')||'<p class="cnt">맞는 조문이 없습니다.</p>'};
+  document.getElementById('sf2').oninput=e=>{s.q=e.target.value;draw()};draw();
+}
+
+function issues(){setNav('issues');home();setNav('issues');document.getElementById('issues-sec').scrollIntoView()}
+
+async function page(i){
+  const p=P[i];if(!p){home();return}
+  setNav({판례:'cases',법리:'doctrines',조문:'statutes',공보:'issues'}[p.t]);
+  app.innerHTML='<p class="load">불러오는 중…</p>';
+  const c=(await load(FILE[p.t]))[i];if(location.hash!==link(i))return;
+  const fm=c.fm||{};let chips=[];
+  if(p.t==='판례'){chips=[p.date&&'선고 '+p.date,p.res,fm['공보'],p.jb==='전원합의체'&&'전원합의체',p.k==='s'&&'참조판례 스텁'].filter(Boolean);if(p.st&&p.st!=='유효')chips.push('!'+p.st)}
+  if(p.t==='법리')chips=[p.f,'판례 '+p.cnt+'건'];if(p.t==='공보')chips=[p.vol,p.date,'민사 '+p.done+'/'+p.cnt+'건'];if(p.t==='조문')chips=['판례 '+p.cnt+'건'];
+  const bk=(c.bk||[]).map(j=>P[j]).filter(Boolean);
+  const grp={판례:[],법리:[],조문:[],공보:[]};for(const b of bk)grp[b.t].push(b);
+  const rel=k=>grp[k].length?`<h3>${k} <span class="cnt">${grp[k].length}</span></h3><ul>${grp[k].slice(0,60).map(b=>`<li><a href="${link(b.i)}">${esc(b.t==='판례'?b.n:b.title||b.n)}</a></li>`).join('')}${grp[k].length>60?'<li class="cnt">…</li>':''}</ul>`:'';
+  const body=c.b.replace(/^# .*\n/,'');
+  app.innerHTML=`<div class="page"><article class="doc"><div class="crumb"><a href="#${FILE[p.t]}">${p.t}</a>${p.f?' · '+esc(p.f):''}</div><h1>${esc(p.t==='판례'?p.n+' '+(p.title||''):p.title||p.n)}</h1><div class="chips">${chips.map(x=>x[0]==='!'?`<span class="chip warn">${esc(x.slice(1))}</span>`:`<span class="chip">${esc(x)}</span>`).join('')}</div>${md(body)}</article>
+  <aside class="rail"><h3 style="font-size:16px;margin-bottom:14px">이 문서를 가리키는 문서</h3>${['법리','판례','조문','공보'].map(rel).join('')||'<p class="cnt">없음</p>'}</aside></div>`;
+  window.scrollTo(0,0);
+}
+
+async function search(q,deep){
+  setNav('');q=q.trim();if(!q){home();return}
+  const ql=q.toLowerCase(),qs=ql.replace(/\s/g,'');
+  const score=p=>{const n=p.n.toLowerCase(),t=(p.title||'').toLowerCase();if(n===ql)return 100;if(n.replace(/\s/g,'').includes(qs)||t.replace(/\s/g,'').includes(qs))return p.k==='s'?30:60;if((p.sum||'').toLowerCase().includes(ql)||(p.al||[]).join(' ').toLowerCase().includes(ql))return 40;return 0};
+  const hits=P.map(p=>[score(p),p]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,120).map(x=>x[1]);
+  const lab={판례:'판례',법리:'법리',조문:'조문',공보:'공보'};
+  let html=`<h1 style="font-size:30px">‘${esc(q)}’ 검색</h1><p class="cnt">제목·사건번호·요약에서 ${hits.length}건${hits.length===120?' 이상':''}</p><div class="list">${hits.map(p=>p.t==='판례'?caseRow(p):`<a class="row" href="${link(p.i)}"><span class="no">${lab[p.t]}</span><span class="ttl">${esc(p.title||p.n)}</span><span class="rt">${esc(p.f||p.date||'')}</span>${p.sum?`<span class="sm">${esc(p.sum)}</span>`:''}</a>`).join('')}</div>`;
+  html+=deep?'<div id="deep"><p class="load">본문 검색 중…</p></div>':`<button class="more" id="db">판결 본문까지 검색</button>`;
+  app.innerHTML=html;
+  const db=document.getElementById('db');if(db)db.onclick=()=>search(q,true);
+  if(deep){const all=await Promise.all(Object.values(FILE).map(load));const out=[];
+    for(const ch of all)for(const k in ch){const b=ch[k].b,j=b.toLowerCase().indexOf(ql);if(j>=0&&!hits.includes(P[k])){const sn=b.slice(Math.max(0,j-60),j+q.length+80).replace(/\[\[([^\]|]+)\|?([^\]]*)\]\]/g,(m,a,c)=>c||a).replace(/\n/g,' ');const k2=sn.toLowerCase().indexOf(ql);out.push(`<a class="row" href="${link(k)}" style="grid-template-columns:150px minmax(0,1fr)"><span class="no">${esc(P[k].t==='판례'?P[k].n:P[k].t)}</span><span class="ttl">${esc(P[k].t==='판례'?P[k].title:P[k].title||P[k].n)}</span><span class="snip" style="grid-column:1/3">…${esc(sn.slice(0,k2))}<mark class="hit">${esc(sn.slice(k2,k2+q.length))}</mark>${esc(sn.slice(k2+q.length))}…</span></a>`);if(out.length>=300)break}}
+    document.getElementById('deep').innerHTML=`<h2 style="font-size:22px;margin:34px 0 8px">본문에서 찾은 문서 <span class="cnt">${out.length}${out.length>=300?'+':''}</span></h2><div class="list">${out.join('')}</div>`}
+}
+
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('p-'))page(+h.slice(2));
+  else if(h==='cases')cases();else if(h==='doctrines')doctrines();else if(h==='statutes')statutes();else if(h==='issues')issues();
+  else if(h==='search')search(document.getElementById('q').value);
+  else{home()}
+  if(!h.startsWith('v-')&&h!=='issues')window.scrollTo(0,0);
+}
+document.getElementById('sf').addEventListener('submit',e=>{e.preventDefault();if(location.hash==='#search')route();else location.hash='search'});
+window.addEventListener('hashchange',route);
+fetch('meta.json').then(r=>r.json()).then(d=>{P=d.pages.map((p,i)=>(p.i=i,p));N=d.names;route()}).catch(()=>{app.innerHTML='<p class="load">데이터를 불러오지 못했습니다.</p>'});
+}
+</script>
+</body>
+</html>
