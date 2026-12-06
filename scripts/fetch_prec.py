@@ -34,10 +34,17 @@ CASE_RE = re.compile(r"^\d{2,4}[가-힣]{1,3}\d+$")
 DELAY = 1.0  # 호출 간격(초). 서버 부담을 줄이기 위해 유지한다.
 
 
-def get(url: str) -> bytes:
+def get(url: str, tries: int = 4) -> bytes:
+    """law.go.kr 연결이 가끔 끊기므로(Connection reset) 몇 번 다시 시도한다."""
     req = urllib.request.Request(url, headers={"User-Agent": "precedent-wiki-fetcher/0.1"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read()
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read()
+        except OSError:
+            if k == tries - 1:
+                raise
+            time.sleep(3 * (k + 1))
 
 
 def check_error(data: bytes, what: str) -> None:
