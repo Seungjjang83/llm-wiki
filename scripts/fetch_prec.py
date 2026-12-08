@@ -57,20 +57,26 @@ def check_error(data: bytes, what: str) -> None:
 
 def search_ids(oc: str, case_no: str) -> list[dict]:
     """사건번호로 판례 목록을 검색해 대법원 판결의 일련번호를 찾는다."""
-    q = urllib.parse.urlencode({
-        "OC": oc, "target": "prec", "type": "XML",
-        "search": 1, "query": case_no, "display": 20,
-    })
-    data = get(f"{BASE}/lawSearch.do?{q}")
-    check_error(data, f"목록 검색({case_no})")
-    root = ET.fromstring(data)
+    # 사건번호가 짧으면(예: 2018다879) 2018다8790 같은 부분일치가 많아 첫 쪽(20건) 밖으로 밀린다. 쪽을 넘겨 가며 찾는다.
     hits = []
-    for p in root.iter("prec"):
-        f = {c.tag: (c.text or "").strip() for c in p}
-        no = re.sub(r"\s", "", f.get("사건번호", ""))
-        # 국세법령정보시스템 사본(법원명 공란, 사건번호 '대법원-2021-다-...')은 본문이 없다. 대법원·사건번호 완전일치만 고른다.
-        if f.get("법원명", "") == "대법원" and case_no in no.split(","):
-            hits.append(f)
+    for page in range(1, 11):
+        q = urllib.parse.urlencode({
+            "OC": oc, "target": "prec", "type": "XML",
+            "search": 1, "query": case_no, "display": 100, "page": page,
+        })
+        data = get(f"{BASE}/lawSearch.do?{q}")
+        check_error(data, f"목록 검색({case_no})")
+        root = ET.fromstring(data)
+        precs = list(root.iter("prec"))
+        for p in precs:
+            f = {c.tag: (c.text or "").strip() for c in p}
+            no = re.sub(r"\s", "", f.get("사건번호", ""))
+            # 국세법령정보시스템 사본(법원명 공란, 사건번호 '대법원-2021-다-...')은 본문이 없다. 대법원·사건번호 완전일치만 고른다.
+            if f.get("법원명", "") == "대법원" and case_no in no.split(","):
+                hits.append(f)
+        total = int(root.findtext("totalCnt") or 0)
+        if hits or page * 100 >= total or not precs:
+            break
     return hits
 
 
