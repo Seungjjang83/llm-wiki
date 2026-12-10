@@ -446,7 +446,8 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
         "사건명": d["사건명"].split("[")[0], "법원": d["법원명"], "선고일자": iso(d["선고일자"]),
         "판결유형": d["판결유형"], "재판부": "전원합의체" if enbanc else "부", "사건종류": d["사건종류명"],
         "결론": concl, "공보": f"{g}          # 판례공보 제{iss}호({ISSUES[iss]['date']})",
-        "판례정보일련번호": d["seq"], "status": "유효", "변경판례": "", "변경한판례": [f"[[{x}]]" for x in changed],
+        "판례정보일련번호": d["seq"], "status": "변경됨" if CHANGED_BY.get(no) else "유효",
+        "변경판례": f"[[{CHANGED_BY[no]}]]" if CHANGED_BY.get(no) else "", "변경한판례": [f"[[{x}]]" for x in changed],
         "stub": "false", "법리": [f"[[{x}]]" for x in doctrines], "참조조문": [lk(x) for x in arts],
         "source": d["src"], "ingested": TODAY,
     })
@@ -459,7 +460,9 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
     eb = " 전원합의체" if enbanc else ""
     sungo = "선고" if d["판결유형"] == "판결" else "자"
     out += [f"> 대법원 {iso(d['선고일자'])} {sungo} {no}{merged_txt}{eb} {d['판결유형']} · {g} (판례공보 제{iss}호)",
-            f"> 결론: {concl} · 상태: 유효"]
+            f"> 결론: {concl} · 상태: {'변경됨' if CHANGED_BY.get(no) else '유효'}"]
+    if CHANGED_BY.get(no):
+        out.append(f"> **변경됨**: [[{CHANGED_BY[no]}]]이(가) 이 판례를 '그 견해와 배치되는 범위에서' 변경했다. 현재 법리의 근거로 인용하지 않는다.")
     if "파기환송" in concl:
         out.append("> 파기환송된 부분은 원심법원에 다시 계속 중이므로 사건이 종국된 것이 아니다.")
     if changed:
@@ -483,7 +486,8 @@ def build_case(no, d, cites_by_item, arts_by_item, referrers=()):
         out.append("해당 없음.")
     out.append("")
     if c.get("메모"):
-        out += ["## 작성 메모", f"- [LLM 메모] {c['메모']}", ""]
+        memos = c["메모"] if isinstance(c["메모"], list) else [c["메모"]]
+        out += ["## 작성 메모"] + [f"- [LLM 메모] {re.sub(r'^\[LLM 메모\]\s*', '', m)}" for m in memos] + [""]
     out += ["---", "", "## 이 판례를 참조한 판례", "", "| 선고일자 | 사건번호 | 맥락 |", "|---|---|---|"]
     out += [f"| {a} | [[{b}]] | 판시 {k or '(번호 없음)'}의 참조판례 |" for a, b, k in sorted(referrers)]
     out.append("")
