@@ -7,7 +7,9 @@
 
 - 호수 계산: 1996-01-01 = 제1호, 매월 1일·15일 발행(연 24호). 2024-01-01 = 제673호.
 - 2019년경 이후 요약본은 게시글 본문 텍스트, 2004-02-15 ~ 2018년경은 첨부 HWP/HWPX/PDF다.
-  첨부는 file.scourt.go.kr에서 받으므로 그 도메인이 허용돼 있어야 한다. HWP는 pyhwp(hwp5txt)로 텍스트를 뽑는다.
+  첨부는 게시글에 걸린 직접 링크(www.scourt.go.kr/sjudge/…)가 있으면 그 링크로, 없고 download() 방식이면
+  file.scourt.go.kr에서 받는다(이때는 그 도메인이 허용돼 있어야 한다).
+  HWP는 pyhwp(hwp5html)로 텍스트를 뽑는다. hwp5txt는 표 안의 부 머리글(민사·일반행정 등)을 빠뜨려 쓰지 않는다.
 - 2004-02-01 이전 호는 요약본이 없다. 다른 출처로 목록을 확정해야 한다(이 스크립트는 '요약본 없음'을 알린다).
 - raw/yoyak/ 아래 파일은 원자료다. 이미 있으면 다시 받지 않는다.
 - scourt 목록 페이지는 쿼리 순서에 따라 연결이 끊기는 일이 있어 pageIndex를 맨 앞에 둔다.
@@ -120,13 +122,15 @@ def cmd_index():
 
 def attachment_text(view_html):
     files = re.findall(r"download\('([^']+)'\s*,\s*'([^']+)'\)", view_html)
+    direct = [html.unescape(u) for u in re.findall(r'href="(https://www\.scourt\.go\.kr/sjudge/[^"]+)"', view_html)]
+    files = [(u, u.rsplit("/", 1)[-1]) for u in dict.fromkeys(direct)] + files
     order = {".hwpx": 0, ".hwp": 1, ".pdf": 2}
     files.sort(key=lambda f: order.get(Path(f[1].lower()).suffix, 9))
     for stored, name in files:
         ext = Path(name.lower()).suffix
         if ext not in order:
             continue
-        data = get("https://file.scourt.go.kr//AttachDownload",
+        data = get(stored) if stored.startswith("https://") else get("https://file.scourt.go.kr//AttachDownload",
                    urllib.parse.urlencode({"file": stored, "path": "001", "downFile": name}).encode())
         if ext == ".hwpx":
             z = zipfile.ZipFile(io.BytesIO(data))
@@ -135,9 +139,12 @@ def attachment_text(view_html):
         tmp = Path("/tmp") / ("yoyak" + ext)
         tmp.write_bytes(data)
         if ext == ".hwp":
-            r = subprocess.run(["hwp5txt", str(tmp)], capture_output=True, text=True)
-            if r.returncode == 0 and r.stdout.strip():
-                return r.stdout, name
+            out = tmp.with_suffix(".html")
+            out.unlink(missing_ok=True)
+            subprocess.run(["hwp5html", "--html", "--output", str(out), str(tmp)], capture_output=True)
+            if out.exists() and out.stat().st_size:
+                h = re.sub(r"(?is)<head.*?</head>", "", out.read_text(encoding="utf-8"))
+                return text_of(re.sub(r"[\r\n]+", " ", h)), name
         if ext == ".pdf":
             r = subprocess.run(["pdftotext", "-layout", str(tmp), "-"], capture_output=True, text=True)
             if r.returncode == 0:
